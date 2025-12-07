@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scheda Sopralluogo Digitale</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f3f4f6; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        h1 { font-size: 2em; color: #111; margin-bottom: 10px; }
+        .subtitle { color: #666; }
+        .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h2 { font-size: 1.3em; margin-bottom: 20px; color: #111; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; color: #374151; font-size: 0.9em; }
+        input[type="text"], input[type="date"], input[type="number"], input[type="tel"], textarea, select {
+            width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1em;
+        }
+        textarea { resize: vertical; min-height: 100px; }
+        .btn-group { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+        .btn { padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85em; transition: all 0.2s; }
+        .btn-option { background: #f3f4f6; color: #374151; }
+        .btn-option:hover { background: #e5e7eb; }
+        .btn-option.active { background: #2563eb; color: white; }
+        .result-card { border-left: 4px solid #10b981; position: sticky; top: 20px; }
+        .result-card.simple { border-left-color: #10b981; background: #f0fdf4; }
+        .result-card.medium { border-left-color: #f59e0b; background: #fffbeb; }
+        .result-card.complex { border-left-color: #f97316; background: #fff7ed; }
+        .result-card.verycomplex { border-left-color: #ef4444; background: #fef2f2; }
+        .score { font-size: 3em; font-weight: bold; margin: 10px 0; }
+        .score.simple { color: #10b981; }
+        .score.medium { color: #f59e0b; }
+        .score.complex { color: #f97316; }
+        .score.verycomplex { color: #ef4444; }
+        .price-box { background: #f0fdf4; padding: 20px; border-radius: 8px; margin-top: 15px; }
+        .price-main { font-size: 2.5em; font-weight: bold; color: #059669; }
+        .btn-download { width: 100%; background: #2563eb; color: white; padding: 15px; font-size: 1.1em; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; margin-top: 20px; }
+        .btn-download:hover { background: #1d4ed8; }
+        .info-box { background: #eff6ff; padding: 15px; border-radius: 8px; border-left: 4px solid #2563eb; margin-top: 20px; font-size: 0.9em; }
+        .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .surface-display { background: #dbeafe; padding: 15px; border-radius: 8px; text-align: center; margin-top: 15px; }
+        .surface-display strong { font-size: 1.5em; color: #1e40af; }
+        #altroOggetto { margin-top: 10px; display: none; }
+        .sub-title { font-size: 1em; margin: 15px 0 5px; font-weight: 700; color:#111; }
+        hr.sub-divider { margin: 15px 0; border:none; border-top:1px solid #e5e7eb; }
+        .small-label { font-weight: 500; font-size: 0.85em; margin-bottom: 4px; }
+        .checkbox-group label { font-weight: 400; font-size: 0.85em; margin-bottom: 3px; cursor: pointer; }
+        .checkbox-group input { margin-right: 6px; }
+        @media (max-width: 1024px) {
+            .grid { grid-template-columns: 1fr; }
+            .result-card { position: relative; top: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Scheda Sopralluogo Digitale</h1>
+            <p class="subtitle">Compila la scheda e ottieni automaticamente valutazione rischio e stima economica</p>
+        </div>
+        
+        <div class="grid">
+            <div>
+                <!-- 1. DATI GENERALI -->
+                <div class="card">
+                    <h2>1. Dati Generali</h2>
+                    <div class="two-cols">
+                        <div class="form-group">
+                            <label>Data sopralluogo</label>
+                            <input type="date" id="data">
+                        </div>
+                        <div class="form-group">
+                            <label>Nome tecnico</label>
+                            <input type="text" id="tecnico" placeholder="Mario Rossi">
+                        </div>
+                    </div>
+                    <div class="two-cols">
+                        <div class="form-group">
+                            <label>Nome cliente</label>
+                            <input type="text" id="cliente" placeholder="Nome/Ragione sociale">
+                        </div>
+                        <div class="form-group">
+                            <label>Telefono cliente</label>
+                            <input type="tel" id="telefono" placeholder="+39 ...">
+                        </div>
+                    </div>
+                    <div class="two-cols">
+                        <div class="form-group">
+                            <label>Indirizzo cantiere</label>
+                            <input type="text" id="indirizzo" placeholder="Via, città">
+                        </div>
+                        <div class="form-group">
+                            <label>Data consegna lavoro desiderata</label>
+                            <input type="date" id="dataConsegna">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 2. OGGETTO -->
+                <div class="card">
+                    <h2>2. Identificazione Oggetto</h2>
+                    <div class="form-group">
+                        <label>Tipologia oggetto</label>
+                        <select id="tipoOggetto" onchange="onTipoOggettoChange()">
+                            <option value="portone">Portone</option>
+                            <option value="infisso">Infisso / Finestra</option>
+                            <option value="vetrata">Vetrata / Sopraluce fisso</option>
+                            <option value="arredo">Arredo / Mobile / Boiserie</option>
+                            <option value="altro">Altro (specificare)</option>
+                        </select>
+                        <input type="text" id="altroOggetto" placeholder="Specificare..." style="display:none;">
+                    </div>
+                    <div class="form-group">
+                        <label>Essenza legnosa</label>
+                        <select id="essenza">
+                            <option value="castagno">Castagno</option>
+                            <option value="rovere">Rovere</option>
+                            <option value="noce">Noce</option>
+                            <option value="abete">Abete</option>
+                            <option value="larice">Larice</option>
+                            <option value="douglasia">Douglasia</option>
+                            <option value="pino">Pino</option>
+                            <option value="pioppo">Pioppo</option>
+                            <option value="incerto">Incerto - necessaria analisi</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Epoca / Datazione stimata</label>
+                        <select id="epoca">
+                            <option value="antica">Antica (pre-1800)</option>
+                            <option value="800">'800</option>
+                            <option value="primi900">Primi '900</option>
+                            <option value="meta900">Metà '900</option>
+                            <option value="post970">Post-'970</option>
+                            <option value="moderna">Moderna</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipologia costruttiva</label>
+                        <select id="tipologia">
+                            <option value="massello">Massello monopezzo</option>
+                            <option value="doghe">Doghe verticali</option>
+                            <option value="telaio">Telaio con tamponamento</option>
+                            <option value="bugne">Bugne</option>
+                            <option value="cassettoni">Cassettoni</option>
+                            <option value="intagliato">Intagliato/decorato</option>
+                            <option value="rivestito">Rivestito</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 3. IDENTIFICAZIONE MATERIALI -->
+                <div class="card">
+                    <h2>3. Identificazione Materiali</h2>
+                    
+                    <div class="form-group">
+                        <label>Tipologia di assemblaggio (se riconoscibile)</label>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" class="chkAssemblaggio" value="tenoni e mortase">Tenoni / mortase</label>
+                            <label><input type="checkbox" class="chkAssemblaggio" value="spine">Spine</label>
+                            <label><input type="checkbox" class="chkAssemblaggio" value="chiodi antichi">Chiodi antichi</label>
+                            <label><input type="checkbox" class="chkAssemblaggio" value="incastri tradizionali">Incastri tradizionali</label>
+                            <label><input type="checkbox" class="chkAssemblaggio" value="ferramenta strutturale">Ferramenta strutturale</label>
+                        </div>
+                        <textarea id="assemblaggioNote" placeholder="Note su assemblaggi, eventuali interventi successivi..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Presenza di altri materiali</label>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" class="chkMateriale" value="metalli (ferro)">Metalli (ferro)</label>
+                            <label><input type="checkbox" class="chkMateriale" value="metalli (ottone/bronzo)">Metalli (ottone/bronzo)</label>
+                            <label><input type="checkbox" class="chkMateriale" value="vetro">Vetro</label>
+                            <label><input type="checkbox" class="chkMateriale" value="stuccature">Stuccature</label>
+                            <label><input type="checkbox" class="chkMateriale" value="colle">Colle</label>
+                        </div>
+                        <textarea id="materialiNote" placeholder="Specificare tipo di vetro, tipo di stuccatura, tipo di colla (animale/vinilica/altro)..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- 4. DIMENSIONI E MORFOLOGIA -->
+                <div class="card">
+                    <h2>4. Dimensioni e morfologia</h2>
+                    
+                    <div class="sub-title">Misure principali</div>
+                    <div class="two-cols">
+                        <div class="form-group">
+                            <label id="labelLarghezza">Larghezza luce (cm)</label>
+                            <input type="number" id="larghezza" placeholder="es. 300">
+                        </div>
+                        <div class="form-group">
+                            <label id="labelAltezza">Altezza luce (cm)</label>
+                            <input type="number" id="altezza" placeholder="es. 250">
+                        </div>
+                    </div>
+                    <div class="two-cols">
+                        <div class="form-group">
+                            <label id="labelProfondita">Profondità / spessore anta (cm)</label>
+                            <input type="number" id="profondita" placeholder="es. 5">
+                        </div>
+                        <div class="form-group">
+                            <label>Spessore telaio / cornice (cm)</label>
+                            <input type="number" id="spessoreTelaio" placeholder="es. 8">
+                        </div>
+                    </div>
+
+                    <div class="surface-display" id="superficieDisplay" style="display:none;">
+                        <p>Superficie totale: <strong><span id="mqDisplay">0</span> mq</strong></p>
+                    </div>
+
+                    <hr class="sub-divider">
+
+                    <!-- BLOCCO PORTONE -->
+                    <div id="bloccaPortone">
+                        <div class="sub-title">Dati specifici portone / porta</div>
+                        <div class="two-cols">
+                            <div class="form-group">
+                                <label>Numero ante</label>
+                                <select id="numAntePortone">
+                                    <option value="1">1 anta</option>
+                                    <option value="2">2 ante</option>
+                                    <option value="multi">Più di 2 ante / partiture</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Larghezza per singola anta (cm) (se rilevante)</label>
+                                <input type="number" id="larghezzaAntaPortone" placeholder="es. 80">
+                            </div>
+                        </div>
+                        <div class="two-cols">
+                            <div class="form-group">
+                                <label>Sopraluce presente</label>
+                                <select id="sopraluce">
+                                    <option value="no">No</option>
+                                    <option value="si">Sì</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Altezza sopraluce (cm) (se presente)</label>
+                                <input type="number" id="altezzaSopraluce" placeholder="es. 40">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Altezza zoccolo/basamento (cm) (parte bassa più esposta)</label>
+                            <input type="number" id="altezzaZoccolo" placeholder="es. 30">
+                        </div>
+                    </div>
+
+                    <!-- BLOCCO INFISSO -->
+                    <div id="bloccaInfisso" style="display:none;">
+                        <div class="sub-title">Dati specifici infisso / finestra</div>
+                        <div class="two-cols">
+                            <div class="form-group">
+                                <label>Numero ante apribili</label>
+                                <select id="numAnteInfisso">
+                                    <option value="1">1 anta</option>
+                                    <option value="2">2 ante</option>
+                                    <option value="multi">Più ante</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Tipo di apertura</label>
+                                <select id="tipoAperturaInfisso">
+                                    <option value="battente">Battente</option>
+                                    <option value="anta-ribalta">Anta-ribalta</option>
+                                    <option value="scorrevole">Scorrevole</option>
+                                    <option value="vasistas">Vasistas</option>
+                                    <option value="mista">Mista</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="two-cols">
+                            <div class="form-group">
+                                <label>Larghezza luce vetrata (cm)</label>
+                                <input type="number" id="larghezzaLuceVetro" placeholder="es. 120">
+                            </div>
+                            <div class="form-group">
+                                <label>Altezza luce vetrata (cm)</label>
+                                <input type="number" id="altezzaLuceVetro" placeholder="es. 140">
+                            </div>
+                        </div>
+                        <div class="two-cols">
+                            <div class="form-group">
+                                <label>Montante centrale presente</label>
+                                <select id="montanteCentrale">
+                                    <option value="no">No</option>
+                                    <option value="si">Sì</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Altezza davanzale / soglia da pavimento (cm)</label>
+                                <input type="number" id="altezzaDavanzale" placeholder="es. 90">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOCCO VETRATA -->
+                    <div id="bloccaVetrata" style="display:none;">
+                        <div class="sub-title">Dati specifici vetrata / sopraluce fisso</div>
+                        <div class="two-cols">
+                            <div class="form-group">
+                                <label>Numero riquadri / partiture</label>
+                                <input type="number" id="numRiquadriVetrata" placeholder="es. 6">
+                            </div>
+                            <div class="form-group">
+                                <label>Larghezza montanti verticali (cm) (indicativa)</label>
+                                <input type="number" id="larghezzaMontantiVetrata" placeholder="es. 6">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Larghezza traversi orizzontali (cm) (indicativa)</label>
+                            <input type="number" id="larghezzaTraversiVetrata" placeholder="es. 6">
+                        </div>
+                    </div>
+
+                    <!-- BLOCCO ARREDO -->
+                    <div id="bloccaArredo" style="display:none;">
+                        <div class="sub-title">Dati specifici arredo / mobile / boiserie</div>
+                        <div class="two-cols">
+                            <div class="form-group">
+                                <label>Profondità totale arredo (cm)</label>
+                                <input type="number" id="profonditaTotArredo" placeholder="es. 50">
+                            </div>
+                            <div class="form-group">
+                                <label>Numero ante / sportelli</label>
+                                <input type="number" id="numAnteArredo" placeholder="es. 2">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Note su vani interni / ripiani</label>
+                            <textarea id="noteVaniArredo" placeholder="Es: 3 ripiani interni regolabili, 2 cassetti inferiori..."></textarea>
+                        </div>
+                    </div>
+
+                    <hr class="sub-divider">
+
+                    <div class="sub-title">Squadrature e deformazioni</div>
+                    <div class="two-cols">
+                        <div class="form-group">
+                            <label>Fuori piombo</label>
+                            <div class="btn-group">
+                                <button class="btn btn-option active" data-campo="fuoriPiombo" data-valore="assenti">ASSENTE</button>
+                                <button class="btn btn-option" data-campo="fuoriPiombo" data-valore="lievi">LIEVE</button>
+                                <button class="btn btn-option" data-campo="fuoriPiombo" data-valore="medie">MEDIO</button>
+                                <button class="btn btn-option" data-campo="fuoriPiombo" data-valore="gravi">GRAVE</button>
+                                <button class="btn btn-option" data-campo="fuoriPiombo" data-valore="critiche">CRITICO</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Fuori squadro</label>
+                            <div class="btn-group">
+                                <button class="btn btn-option active" data-campo="fuoriSquadro" data-valore="assenti">ASSENTE</button>
+                                <button class="btn btn-option" data-campo="fuoriSquadro" data-valore="lievi">LIEVE</button>
+                                <button class="btn btn-option" data-campo="fuoriSquadro" data-valore="medie">MEDIO</button>
+                                <button class="btn btn-option" data-campo="fuoriSquadro" data-valore="gravi">GRAVE</button>
+                                <button class="btn btn-option" data-campo="fuoriSquadro" data-valore="critiche">CRITICO</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="two-cols">
+                        <div class="form-group">
+                            <label>Cedimenti telaio</label>
+                            <div class="btn-group">
+                                <button class="btn btn-option active" data-campo="cedimentiTelaio" data-valore="assenti">ASSENTI</button>
+                                <button class="btn btn-option" data-campo="cedimentiTelaio" data-valore="lievi">LIEVI</button>
+                                <button class="btn btn-option" data-campo="cedimentiTelaio" data-valore="medie">MEDI</button>
+                                <button class="btn btn-option" data-campo="cedimentiTelaio" data-valore="gravi">GRAVI</button>
+                                <button class="btn btn-option" data-campo="cedimentiTelaio" data-valore="critiche">CRITICI</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Torsioni ante / pannelli</label>
+                            <div class="btn-group">
+                                <button class="btn btn-option active" data-campo="torsioniAnte" data-valore="assenti">ASSENTI</button>
+                                <button class="btn btn-option" data-campo="torsioniAnte" data-valore="lievi">LIEVI</button>
+                                <button class="btn btn-option" data-campo="torsioniAnte" data-valore="medie">MEDIE</button>
+                                <button class="btn btn-option" data-campo="torsioniAnte" data-valore="gravi">GRAVI</button>
+                                <button class="btn btn-option" data-campo="torsioniAnte" data-valore="critiche">CRITICHE</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 5. DEGRADO BIOLOGICO -->
+                <div class="card">
+                    <h2>5. Degrado Biologico</h2>
+                    <div class="form-group">
+                        <label>Attacco insetti (tarli)</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="attaccoInsetti" data-valore="assente">ASSENTE</button>
+                            <button class="btn btn-option" data-campo="attaccoInsetti" data-valore="basso">BASSO</button>
+                            <button class="btn btn-option" data-campo="attaccoInsetti" data-valore="medio">MEDIO</button>
+                            <button class="btn btn-option" data-campo="attaccoInsetti" data-valore="alto">ALTO</button>
+                            <button class="btn btn-option" data-campo="attaccoInsetti" data-valore="critico">CRITICO</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Funghi e marciumi</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="funghi" data-valore="assente">ASSENTE</button>
+                            <button class="btn btn-option" data-campo="funghi" data-valore="basso">BASSO</button>
+                            <button class="btn btn-option" data-campo="funghi" data-valore="medio">MEDIO</button>
+                            <button class="btn btn-option" data-campo="funghi" data-valore="alto">ALTO</button>
+                            <button class="btn btn-option" data-campo="funghi" data-valore="critico">CRITICO</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="small-label">Dettagli degrado biologico (spuntare se presenti)</div>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" class="chkBioDettagli" value="attacco xilofagi attivo">Attacco xilofagi attivo</label>
+                            <label><input type="checkbox" class="chkBioDettagli" value="attacco xilofagi pregresso/inattivo">Attacco xilofagi pregresso/inattivo</label>
+                            <label><input type="checkbox" class="chkBioDettagli" value="muffe">Muffe</label>
+                            <label><input type="checkbox" class="chkBioDettagli" value="funghi cromogeni">Funghi cromogeni</label>
+                            <label><input type="checkbox" class="chkBioDettagli" value="marcescenza">Marcescenza</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 6. DEGRADO STRUTTURALE -->
+                <div class="card">
+                    <h2>6. Degrado strutturale (fisico-meccanico)</h2>
+                    <div class="form-group">
+                        <label>Fessurazioni e spaccature</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="fessurazioni" data-valore="assenti">ASSENTI</button>
+                            <button class="btn btn-option" data-campo="fessurazioni" data-valore="basse">BASSE</button>
+                            <button class="btn btn-option" data-campo="fessurazioni" data-valore="medie">MEDIE</button>
+                            <button class="btn btn-option" data-campo="fessurazioni" data-valore="alte">ALTE</button>
+                            <button class="btn btn-option" data-campo="fessurazioni" data-valore="critiche">CRITICHE</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Deformazioni e imbarcamenti</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="deformazioni" data-valore="assenti">ASSENTI</button>
+                            <button class="btn btn-option" data-campo="deformazioni" data-valore="lievi">LIEVI</button>
+                            <button class="btn btn-option" data-campo="deformazioni" data-valore="medie">MEDIE</button>
+                            <button class="btn btn-option" data-campo="deformazioni" data-valore="gravi">GRAVI</button>
+                            <button class="btn btn-option" data-campo="deformazioni" data-valore="critiche">CRITICHE</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Giunzioni e assemblaggio</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="giunzioni" data-valore="salde">SALDE</button>
+                            <button class="btn btn-option" data-campo="giunzioni" data-valore="parziali">PARZIALI</button>
+                            <button class="btn btn-option" data-campo="giunzioni" data-valore="allentate">ALLENTATE</button>
+                            <button class="btn btn-option" data-campo="giunzioni" data-valore="compromesse">COMPROMESSE</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Elementi mancanti o irrecuperabili</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="elementiMancanti" data-valore="nessuno">NESSUNO</button>
+                            <button class="btn btn-option" data-campo="elementiMancanti" data-valore="minori">MINORI</button>
+                            <button class="btn btn-option" data-campo="elementiMancanti" data-valore="medi">MEDI</button>
+                            <button class="btn btn-option" data-campo="elementiMancanti" data-valore="gravi">GRAVI</button>
+                            <button class="btn btn-option" data-campo="elementiMancanti" data-valore="critici">CRITICI</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="small-label">Dettagli degrado fisico-meccanico</div>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" class="chkFisicoDettagli" value="rotture / mancanze localizzate">Rotture / mancanze localizzate</label>
+                            <label><input type="checkbox" class="chkFisicoDettagli" value="giunti distaccati">Giunti distaccati</label>
+                            <label><input type="checkbox" class="chkFisicoDettagli" value="indebolimento strutturale">Indebolimento strutturale</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 7. FINITURE -->
+                <div class="card">
+                    <h2>7. Stato di conservazione – Finiture</h2>
+                    <div class="form-group">
+                        <label>Tipo di finitura prevalente</label>
+                        <select id="tipoFinitura">
+                            <option value="vernice sintetica">Vernice sintetica / smalto</option>
+                            <option value="gommalacca">Gommalacca</option>
+                            <option value="cera">Cera</option>
+                            <option value="mordente">Mordente</option>
+                            <option value="laccatura">Laccatura</option>
+                            <option value="impregnante">Impregnante</option>
+                            <option value="nonChiaro">Non chiaramente identificabile</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Distacco pellicola</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="distaccoPellicola" data-valore="assente">ASSENTE</button>
+                            <button class="btn btn-option" data-campo="distaccoPellicola" data-valore="basso">BASSO</button>
+                            <button class="btn btn-option" data-campo="distaccoPellicola" data-valore="medio">MEDIO</button>
+                            <button class="btn btn-option" data-campo="distaccoPellicola" data-valore="alto">ALTO</button>
+                            <button class="btn btn-option" data-campo="distaccoPellicola" data-valore="critico">CRITICO</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="small-label">Condizioni finitura (spuntare se presenti)</div>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" class="chkFinituraDettagli" value="abrasioni">Abrasioni</label>
+                            <label><input type="checkbox" class="chkFinituraDettagli" value="sollevamenti / sfogliamenti">Sollevamenti / sfogliamenti</label>
+                            <label><input type="checkbox" class="chkFinituraDettagli" value="screpolature">Screpolature</label>
+                            <label><input type="checkbox" class="chkFinituraDettagli" value="distacchi diffusi">Distacchi diffusi</label>
+                            <label><input type="checkbox" class="chkFinituraDettagli" value="scolorimenti">Scolorimenti</label>
+                            <label><input type="checkbox" class="chkFinituraDettagli" value="strati sovrapposti / ridipinture">Strati sovrapposti / ridipinture</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. FATTORI AMBIENTALI -->
+                <div class="card">
+                    <h2>8. Degrado chimico / ambientale e fattori ambientali</h2>
+                    <div class="form-group">
+                        <div class="small-label">Degrado chimico / ambientale (spuntare se presenti)</div>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" class="chkChimicoDettagli" value="annerimenti">Annerimenti</label>
+                            <label><input type="checkbox" class="chkChimicoDettagli" value="ossidazioni">Ossidazioni</label>
+                            <label><input type="checkbox" class="chkChimicoDettagli" value="depositi superficiali">Depositi superficiali</label>
+                            <label><input type="checkbox" class="chkChimicoDettagli" value="scolorimento UV">Scolorimento da UV</label>
+                            <label><input type="checkbox" class="chkChimicoDettagli" value="danni da acqua (rigonfiamenti/aloni)">Danni da acqua (rigonfiamenti, aloni)</label>
+                        </div>
+                    </div>
+
+                    <hr class="sub-divider">
+
+                    <div class="form-group">
+                        <label>Esposizione</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="esposizione" data-valore="interno">INTERNO</button>
+                            <button class="btn btn-option" data-campo="esposizione" data-valore="semi">SEMI-ESPOSTO</button>
+                            <button class="btn btn-option" data-campo="esposizione" data-valore="esterno">ESTERNO</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Umidità visibile</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="umiditaAmbiente" data-valore="assente">ASSENTE</button>
+                            <button class="btn btn-option" data-campo="umiditaAmbiente" data-valore="bassa">BASSA</button>
+                            <button class="btn btn-option" data-campo="umiditaAmbiente" data-valore="media">MEDIA</button>
+                            <button class="btn btn-option" data-campo="umiditaAmbiente" data-valore="alta">ALTA</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Umidità rilevata (strumentale, se disponibile)</label>
+                        <input type="text" id="umiditaStrumentale" placeholder="es. 65% U.R. o valori da igrometro / igrometro a contatto">
+                    </div>
+                    <div class="form-group">
+                        <label>Infiltrazioni / perdite</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="infiltrazioni" data-valore="no">NO</button>
+                            <button class="btn btn-option" data-campo="infiltrazioni" data-valore="si">SÌ</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="small-label">Altri fattori ambientali</div>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" class="chkAmbDettagli" value="esposizione a pioggia diretta">Esposizione a pioggia diretta</label>
+                            <label><input type="checkbox" class="chkAmbDettagli" value="brezza marina / ambiente salmastro">Brezza marina / ambiente salmastro</label>
+                            <label><input type="checkbox" class="chkAmbDettagli" value="forte escursione termica">Forte escursione termica</label>
+                            <label><input type="checkbox" class="chkAmbDettagli" value="vicinanza a fonti di calore">Vicinanza a fonti di calore</label>
+                            <label><input type="checkbox" class="chkAmbDettagli" value="pareti umide / contatto con muratura umida">Pareti umide / contatto con muratura umida</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 9. FERRAMENTA -->
+                <div class="card">
+                    <h2>9. Ferramenta e meccanismi</h2>
+                    <div class="form-group">
+                        <label>Stato conservazione ferramenta (valutazione complessiva)</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="statoFerramenta" data-valore="buono">BUONO</button>
+                            <button class="btn btn-option" data-campo="statoFerramenta" data-valore="discreto">DISCRETO</button>
+                            <button class="btn btn-option" data-campo="statoFerramenta" data-valore="medio">MEDIO</button>
+                            <button class="btn btn-option" data-campo="statoFerramenta" data-valore="scarso">SCARSO</button>
+                            <button class="btn btn-option" data-campo="statoFerramenta" data-valore="pessimo">PESSIMO</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="small-label">Dettagli ferramenta e meccanismi</div>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" class="chkFerramentaDettagli" value="cerniere usurate / deformate">Stato cerniere compromesso</label>
+                            <label><input type="checkbox" class="chkFerramentaDettagli" value="serratura non funzionante / difettosa">Serrature non funzionanti / difettose</label>
+                            <label><input type="checkbox" class="chkFerramentaDettagli" value="bocchette / maniglie non originali">Bocchette / maniglie non originali</label>
+                            <label><input type="checkbox" class="chkFerramentaDettagli" value="viti o chiodi ossidati">Viti / chiodi ossidati</label>
+                            <label><input type="checkbox" class="chkFerramentaDettagli" value="innesti nel legno laschi / instabili">Innesti nel legno laschi / instabili</label>
+                            <label><input type="checkbox" class="chkFerramentaDettagli" value="componenti mancanti">Componenti mancanti</label>
+                        </div>
+                        <textarea id="ferramentaNote" placeholder="Note integrative su ferramenta e meccanismi..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- 10. LOGISTICA -->
+                <div class="card">
+                    <h2>10. Logistica e Vincoli</h2>
+                    <div class="form-group">
+                        <label>Piano dell'edificio</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="piano" data-valore="terra">TERRA</button>
+                            <button class="btn btn-option" data-campo="piano" data-valore="primo">PRIMO</button>
+                            <button class="btn btn-option" data-campo="piano" data-valore="secondo">SECONDO</button>
+                            <button class="btn btn-option" data-campo="piano" data-valore="terzo">TERZO+</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Ascensore disponibile</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="ascensore" data-valore="si">SÌ</button>
+                            <button class="btn btn-option" data-campo="ascensore" data-valore="no">NO</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Vincolo monumentale</label>
+                        <div class="btn-group">
+                            <button class="btn btn-option active" data-campo="vincolo" data-valore="no">NO</button>
+                            <button class="btn btn-option" data-campo="vincolo" data-valore="si">SÌ</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 11. NOTE -->
+                <div class="card">
+                    <h2>11. Note e Osservazioni</h2>
+                    <div class="form-group">
+                        <label>Riferimenti fotografici (file / cartella)</label>
+                        <textarea id="foto" placeholder="Es: Cartella \\server\progetti\Rangoni\Portone_X\foto_sopralluogo"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Note tecniche</label>
+                        <textarea id="note" placeholder="Inserisci qui eventuali osservazioni particolari..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- COLONNA DESTRA -->
+            <div>
+                <div class="card result-card simple" id="resultCard">
+                    <h2>⚠️ Valutazione Complessiva</h2>
+                    <div style="margin: 20px 0;">
+                        <p style="color: #666; font-size: 0.9em; margin-bottom: 5px;">Punteggio Complessità</p>
+                        <div class="score simple" id="scoreDisplay">0</div>
+                        <p style="color: #666; font-size: 0.85em;">punti</p>
+                    </div>
+                    <div style="margin: 20px 0;">
+                        <p style="color: #666; font-size: 0.9em; margin-bottom: 5px;">Classificazione</p>
+                        <div style="font-size: 1.3em; font-weight: bold;" id="classeDisplay">SEMPLICE</div>
+                    </div>
+                    <div style="margin: 20px 0;">
+                        <p style="color: #666; font-size: 0.9em; margin-bottom: 5px;">Rischio Imprevisti</p>
+                        <div style="font-size: 1.1em; font-weight: bold;" id="rischioDisplay">BASSO</div>
+                    </div>
+                    <div style="margin: 20px 0; padding-top: 15px; border-top: 1px solid #e5e7eb;">
+                        <p style="color: #666; font-size: 0.9em;">⏱️ Tempi stimati: <strong id="tempiDisplay">10-15 giorni</strong></p>
+                    </div>
+                    <div class="price-box" id="priceBox" style="display:none;">
+                        <h3 style="margin-bottom: 15px; font-size: 1.2em;">💰 Stima Economica</h3>
+                        <p style="font-size: 0.9em; color: #666; margin-bottom: 5px;">Superficie</p>
+                        <p style="font-size: 1.5em; font-weight: bold; margin-bottom: 15px;" id="mqPrice">0 mq</p>
+                        <p style="font-size: 0.85em; color: #666; margin-bottom: 5px;">Costo al mq</p>
+                        <p style="font-weight: 600; margin-bottom: 15px;" id="costoMqDisplay">€0 - €0/mq</p>
+                        <p style="font-size: 0.85em; color: #666; margin-bottom: 5px;">Importo base</p>
+                        <p style="margin-bottom: 10px;" id="importoBase">€0 - €0</p>
+                        <p style="font-size: 0.85em; color: #f97316; margin-bottom: 5px;">Buffer imprevisti (<span id="bufferPerc">10</span>%)</p>
+                        <p style="color: #f97316; margin-bottom: 20px;" id="bufferAmount">+€0 - €0</p>
+                        <div style="border-top: 2px solid #059669; padding-top: 15px;">
+                            <p style="font-size: 0.9em; color: #666; margin-bottom: 5px;">PREVENTIVO TOTALE</p>
+                            <div class="price-main" id="prezzoTotale">€0</div>
+                            <p style="font-size: 1.2em; color: #059669; font-weight: 600;" id="prezzoMax">- €0</p>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <p style="font-size: 0.85em; color: #666; margin-bottom: 5px;">
+                                Ore di lavoro stimate
+                            </p>
+                            <p style="font-size: 1em; font-weight: 600;" id="oreLavoroDisplay">
+                                N/D
+                            </p>
+                        </div>
+                    </div>
+                    <button class="btn-download" onclick="scaricaReport()">📥 Scarica Report Completo</button>
+                    <div class="info-box">
+                        <p style="font-weight: 600; margin-bottom: 10px;">ℹ️ Come funziona:</p>
+                        <ul style="padding-left: 20px; font-size: 0.85em; line-height: 1.6;">
+                            <li>Compila tutti i campi</li>
+                            <li>I pulsanti funzionano ovunque</li>
+                            <li>Il calcolo si aggiorna in tempo reale</li>
+                            <li>Scarica il report completo</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var dati = {
+            attaccoInsetti: 'assente',
+            funghi: 'assente',
+            fessurazioni: 'assenti',
+            deformazioni: 'assenti',
+            giunzioni: 'salde',
+            elementiMancanti: 'nessuno',
+            distaccoPellicola: 'assente',
+            statoFerramenta: 'buono',
+            piano: 'terra',
+            ascensore: 'si',
+            vincolo: 'no',
+            esposizione: 'interno',
+            umiditaAmbiente: 'assente',
+            infiltrazioni: 'no',
+            fuoriPiombo: 'assenti',
+            fuoriSquadro: 'assenti',
+            cedimentiTelaio: 'assenti',
+            torsioniAnte: 'assenti'
+        };
+
+        function mostraAltroOggetto() {
+            var sel = document.getElementById('tipoOggetto');
+            var altro = document.getElementById('altroOggetto');
+            if (sel.value === 'altro') {
+                altro.style.display = 'block';
+            } else {
+                altro.style.display = 'none';
+            }
+        }
+
+        function aggiornaCampiDimensioni() {
+            const tipo = document.getElementById('tipoOggetto').value;
+
+            // Mostra/nasconde blocchi specifici
+            document.getElementById('bloccaPortone').style.display = (tipo === 'portone') ? 'block' : 'none';
+            document.getElementById('bloccaInfisso').style.display = (tipo === 'infisso') ? 'block' : 'none';
+            document.getElementById('bloccaVetrata').style.display = (tipo === 'vetrata') ? 'block' : 'none';
+            document.getElementById('bloccaArredo').style.display  = (tipo === 'arredo')  ? 'block' : 'none';
+
+            // Aggiorna etichette generiche
+            const labelL = document.getElementById('labelLarghezza');
+            const labelA = document.getElementById('labelAltezza');
+            const labelP = document.getElementById('labelProfondita');
+
+            if (tipo === 'arredo') {
+                labelL.textContent = 'Larghezza totale arredo (cm)';
+                labelA.textContent = 'Altezza totale arredo (cm)';
+                labelP.textContent = 'Profondità frontale anta/pannello (cm)';
+            } else if (tipo === 'vetrata') {
+                labelL.textContent = 'Larghezza luce vetrata (cm)';
+                labelA.textContent = 'Altezza luce vetrata (cm)';
+                labelP.textContent = 'Spessore telaio vetrata/pannello (cm)';
+            } else if (tipo === 'infisso') {
+                labelL.textContent = 'Larghezza luce infisso (cm)';
+                labelA.textContent = 'Altezza luce infisso (cm)';
+                labelP.textContent = 'Spessore anta infisso (cm)';
+            } else {
+                // Portone o default
+                labelL.textContent = 'Larghezza luce portone/porta (cm)';
+                labelA.textContent = 'Altezza luce portone/porta (cm)';
+                labelP.textContent = 'Spessore anta (cm)';
+            }
+        }
+
+        function onTipoOggettoChange() {
+            mostraAltroOggetto();
+            aggiornaCampiDimensioni();
+            aggiorna();
+        }
+
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.classList.contains('btn-option')) {
+                const campo = e.target.dataset.campo;
+                const valore = e.target.dataset.valore;
+                const parent = e.target.parentElement;
+
+                parent.querySelectorAll('.btn-option').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                dati[campo] = valore;
+                aggiorna();
+            }
+        });
+
+        document.getElementById('larghezza').addEventListener('input', aggiorna);
+        document.getElementById('altezza').addEventListener('input', aggiorna);
+
+        function aggiorna() {
+            let l = parseFloat(document.getElementById('larghezza').value) || 0;
+            let a = parseFloat(document.getElementById('altezza').value) || 0;
+            let mq = (l && a) ? (l * a) / 10000 : 0;
+
+            if (mq > 0) {
+                document.getElementById('superficieDisplay').style.display = 'block';
+                document.getElementById('mqDisplay').textContent = mq.toFixed(2);
+            } else {
+                document.getElementById('superficieDisplay').style.display = 'none';
+            }
+
+            let p = 0;
+
+            // Superficie
+            if (mq > 0) {
+                if (mq < 4) p += 1;
+                else if (mq < 8) p += 2;
+                else if (mq < 15) p += 3;
+                else p += 4;
+            }
+
+            // Degrado biologico
+            const bio = { assente: 0, basso: 3, medio: 5, alto: 7, critico: 7 };
+            p += bio[dati.attaccoInsetti] || 0;
+            p += (bio[dati.funghi] || 0) * 0.5;
+
+            // Degrado strutturale + squadrature
+            const strutt = {
+                assenti: 0, salde: 0, nessuno: 0,
+                basse: 2, lievi: 2, parziali: 3, minori: 2,
+                medie: 4, allentate: 5, medi: 4,
+                alte: 6, gravi: 6,
+                critiche: 7, compromesse: 7, critici: 7
+            };
+            p += strutt[dati.fessurazioni] || 0;
+            p += strutt[dati.deformazioni] || 0;
+            p += strutt[dati.giunzioni] || 0;
+            p += strutt[dati.elementiMancanti] || 0;
+
+            p += strutt[dati.fuoriPiombo] || 0;
+            p += strutt[dati.fuoriSquadro] || 0;
+            p += strutt[dati.cedimentiTelaio] || 0;
+            p += strutt[dati.torsioniAnte] || 0;
+
+            // Finiture
+            const fin = { assente: 0, basso: 2, medio: 4, alto: 6, critico: 6 };
+            p += fin[dati.distaccoPellicola] || 0;
+
+            // Ferramenta
+            const ferr = { buono: 0, discreto: 2, medio: 4, scarso: 6, pessimo: 6 };
+            p += ferr[dati.statoFerramenta] || 0;
+
+            // Fattori ambientali
+            const ambienti = { interno: 0, semi: 1, esterno: 2 };
+            p += ambienti[dati.esposizione] || 0;
+
+            const umid = { assente: 0, bassa: 2, media: 4, alta: 6 };
+            p += umid[dati.umiditaAmbiente] || 0;
+
+            if (dati.infiltrazioni === 'si') p += 3;
+
+            // Logistica
+            if (dati.piano === 'primo') p += 1;
+            if (dati.piano === 'secondo') p += 2;
+            if (dati.piano === 'terzo') p += 3;
+            if (dati.ascensore === 'no' && dati.piano !== 'terra') p += 2;
+            if (dati.vincolo === 'si') p += 4;
+
+            p = Math.round(p);
+
+            let classe;
+            if (p <= 10) {
+                classe = { nome: 'SEMPLICE', css: 'simple', tempi: '10-15 gg', prezzoMin: 350, prezzoMax: 500, rischio: 'BASSO', buffer: 10 };
+            } else if (p <= 20) {
+                classe = { nome: 'MEDIO', css: 'medium', tempi: '15-25 gg', prezzoMin: 500, prezzoMax: 750, rischio: 'MEDIO', buffer: 15 };
+            } else if (p <= 30) {
+                classe = { nome: 'COMPLESSO', css: 'complex', tempi: '25-40 gg', prezzoMin: 750, prezzoMax: 1100, rischio: 'ALTO', buffer: 20 };
+            } else {
+                classe = { nome: 'MOLTO COMPLESSO', css: 'verycomplex', tempi: '40-60 gg', prezzoMin: 1100, prezzoMax: 1800, rischio: 'CRITICO', buffer: 25 };
+            }
+
+            document.getElementById('resultCard').className = 'card result-card ' + classe.css;
+            document.getElementById('scoreDisplay').className = 'score ' + classe.css;
+            document.getElementById('scoreDisplay').textContent = p;
+            document.getElementById('classeDisplay').textContent = classe.nome;
+            document.getElementById('rischioDisplay').textContent = classe.rischio;
+            document.getElementById('tempiDisplay').textContent = classe.tempi;
+
+            if (mq > 0) {
+                const min = Math.round(classe.prezzoMin * mq);
+                const max = Math.round(classe.prezzoMax * mq);
+                const totMin = Math.round(min * (1 + classe.buffer / 100));
+                const totMax = Math.round(max * (1 + classe.buffer / 100));
+
+                document.getElementById('priceBox').style.display = 'block';
+                document.getElementById('mqPrice').textContent = mq.toFixed(2) + ' mq';
+                document.getElementById('costoMqDisplay').textContent = '€' + classe.prezzoMin + '-€' + classe.prezzoMax + '/mq';
+                document.getElementById('importoBase').textContent = '€' + min.toLocaleString() + '-€' + max.toLocaleString();
+                document.getElementById('bufferPerc').textContent = classe.buffer;
+                document.getElementById('bufferAmount').textContent = '+€' + (totMin - min).toLocaleString() + '-€' + (totMax - max).toLocaleString();
+                document.getElementById('prezzoTotale').textContent = '€' + totMin.toLocaleString();
+                document.getElementById('prezzoMax').textContent = '- €' + totMax.toLocaleString();
+
+                // Stima ore di lavoro in base a mq e classe
+                let oreMqMin, oreMqMax;
+                if (classe.css === 'simple') {
+                    oreMqMin = 2;  // ore/mq
+                    oreMqMax = 3;
+                } else if (classe.css === 'medium') {
+                    oreMqMin = 3;
+                    oreMqMax = 5;
+                } else if (classe.css === 'complex') {
+                    oreMqMin = 5;
+                    oreMqMax = 8;
+                } else { // verycomplex
+                    oreMqMin = 8;
+                    oreMqMax = 12;
+                }
+
+                const oreMin = Math.round(mq * oreMqMin);
+                const oreMax = Math.round(mq * oreMqMax);
+                document.getElementById('oreLavoroDisplay').textContent =
+                    oreMin + ' - ' + oreMax + ' ore (stima)';
+
+            } else {
+                document.getElementById('priceBox').style.display = 'none';
+                document.getElementById('oreLavoroDisplay').textContent = 'N/D';
+            }
+        }
+
+        function getCheckedValues(className) {
+            return Array.from(document.querySelectorAll('.' + className + ':checked')).map(cb => cb.value);
+        }
+
+        function scaricaReport() {
+            const data = document.getElementById('data').value || 'N/D';
+            const tecnico = document.getElementById('tecnico').value || 'N/D';
+            const cliente = document.getElementById('cliente').value || 'N/D';
+            const indirizzo = document.getElementById('indirizzo').value || 'N/D';
+            const telefono = document.getElementById('telefono').value || 'N/D';
+            const dataConsegna = document.getElementById('dataConsegna').value || 'N/D';
+            const note = document.getElementById('note').value || 'Nessuna';
+            const foto = document.getElementById('foto').value || 'Non indicati';
+
+            const tipoVal = document.getElementById('tipoOggetto').value;
+            let tipoOggetto = document.getElementById('tipoOggetto').options[document.getElementById('tipoOggetto').selectedIndex].text;
+            if (tipoVal === 'altro') {
+                tipoOggetto = 'Altro: ' + (document.getElementById('altroOggetto').value || 'non specificato');
+            }
+
+            const essenza = document.getElementById('essenza').options[document.getElementById('essenza').selectedIndex].text;
+            const epoca = document.getElementById('epoca').options[document.getElementById('epoca').selectedIndex].text;
+            const tipologia = document.getElementById('tipologia').options[document.getElementById('tipologia').selectedIndex].text;
+            const tipoFinitura = document.getElementById('tipoFinitura').options[document.getElementById('tipoFinitura').selectedIndex].text;
+
+            const l = document.getElementById('larghezza').value || '0';
+            const a = document.getElementById('altezza').value || '0';
+            const prof = document.getElementById('profondita').value || 'N/D';
+            const spTelaio = document.getElementById('spessoreTelaio').value || 'N/D';
+            const mq = (l && a) ? ((l * a) / 10000).toFixed(2) : 'N/D';
+
+            const oreLavoro = document.getElementById('oreLavoroDisplay').textContent || 'N/D';
+
+            // Materiali
+            const assemblaggi = getCheckedValues('chkAssemblaggio');
+            const materiali = getCheckedValues('chkMateriale');
+            const assemblaggioNote = document.getElementById('assemblaggioNote').value || 'Non specificato';
+            const materialiNote = document.getElementById('materialiNote').value || 'Non specificati';
+
+            // Dettagli degrado
+            const bioDettagli = getCheckedValues('chkBioDettagli');
+            const fisicoDettagli = getCheckedValues('chkFisicoDettagli');
+            const chimicoDettagli = getCheckedValues('chkChimicoDettagli');
+            const finituraDettagli = getCheckedValues('chkFinituraDettagli');
+            const ferramentaDettagli = getCheckedValues('chkFerramentaDettagli');
+            const ferramentaNote = document.getElementById('ferramentaNote').value || 'Nessuna';
+            const ambDettagli = getCheckedValues('chkAmbDettagli');
+            const umiditaStrumentale = document.getElementById('umiditaStrumentale').value || 'Non rilevata';
+
+            // Dati specifici per tipo
+            let bloccoSpecifico = '';
+
+            if (tipoVal === 'portone') {
+                const numAntePortone = document.getElementById('numAntePortone').value || 'N/D';
+                const largAntaPort = document.getElementById('larghezzaAntaPortone').value || 'N/D';
+                const sopraluce = document.getElementById('sopraluce').value === 'si' ? 'Sì' : 'No';
+                const altSopraluce = document.getElementById('altezzaSopraluce').value || 'N/D';
+                const altZoccolo = document.getElementById('altezzaZoccolo').value || 'N/D';
+
+                bloccoSpecifico = `
+DATI SPECIFICI PORTONE / PORTA
+Numero ante: ${numAntePortone}
+Larghezza per singola anta: ${largAntaPort} cm
+Sopraluce presente: ${sopraluce}
+Altezza sopraluce: ${altSopraluce} cm
+Altezza zoccolo/basamento: ${altZoccolo} cm`;
+            } else if (tipoVal === 'infisso') {
+                const numAnteInfisso = document.getElementById('numAnteInfisso').value || 'N/D';
+                const tipoAperturaInfisso = document.getElementById('tipoAperturaInfisso').value || 'N/D';
+                const largVetro = document.getElementById('larghezzaLuceVetro').value || 'N/D';
+                const altVetro = document.getElementById('altezzaLuceVetro').value || 'N/D';
+                const montanteCentrale = document.getElementById('montanteCentrale').value === 'si' ? 'Sì' : 'No';
+                const altDavanzale = document.getElementById('altezzaDavanzale').value || 'N/D';
+
+                bloccoSpecifico = `
+DATI SPECIFICI INFISSO / FINESTRA
+Numero ante apribili: ${numAnteInfisso}
+Tipo di apertura: ${tipoAperturaInfisso}
+Larghezza luce vetrata: ${largVetro} cm
+Altezza luce vetrata: ${altVetro} cm
+Montante centrale: ${montanteCentrale}
+Altezza davanzale/soglia da pavimento: ${altDavanzale} cm`;
+            } else if (tipoVal === 'vetrata') {
+                const numRiq = document.getElementById('numRiquadriVetrata').value || 'N/D';
+                const largMont = document.getElementById('larghezzaMontantiVetrata').value || 'N/D';
+                const largTrav = document.getElementById('larghezzaTraversiVetrata').value || 'N/D';
+
+                bloccoSpecifico = `
+DATI SPECIFICI VETRATA / SOPRALUCE FISSO
+Numero riquadri/partiture: ${numRiq}
+Larghezza montanti verticali: ${largMont} cm
+Larghezza traversi orizzontali: ${largTrav} cm`;
+            } else if (tipoVal === 'arredo') {
+                const profTot = document.getElementById('profonditaTotArredo').value || 'N/D';
+                const numAnteArr = document.getElementById('numAnteArredo').value || 'N/D';
+                const noteVani = document.getElementById('noteVaniArredo').value || 'Non specificati';
+
+                bloccoSpecifico = `
+DATI SPECIFICI ARREDO / MOBILE / BOISERIE
+Profondità totale arredo: ${profTot} cm
+Numero ante/sportelli: ${numAnteArr}
+Vani interni / ripiani: ${noteVani}`;
+            }
+
+            const statoAscensore = (dati.ascensore === 'si') ? 'Sì' : 'No';
+            const statoVincolo = (dati.vincolo === 'si') ? 'Sì' : 'No';
+            const statoInfiltrazioni = (dati.infiltrazioni === 'si') ? 'Sì' : 'No';
+
+            const report = `SCHEDA SOPRALLUOGO DIGITALE
+Data sopralluogo: ${data}
+Tecnico: ${tecnico}
+
+DATI CLIENTE
+Cliente: ${cliente}
+Telefono: ${telefono}
+Indirizzo cantiere: ${indirizzo}
+Data consegna lavoro desiderata: ${dataConsegna}
+
+IDENTIFICAZIONE OGGETTO
+Tipologia: ${tipoOggetto}
+Essenza legnosa: ${essenza}
+Epoca: ${epoca}
+Tipologia costruttiva: ${tipologia}
+
+IDENTIFICAZIONE MATERIALI
+Assemblaggi prevalenti: ${assemblaggi.length ? assemblaggi.join(', ') : 'Non rilevati'}
+Note assemblaggio: ${assemblaggioNote}
+Altri materiali presenti: ${materiali.length ? materiali.join(', ') : 'Non rilevati'}
+Note materiali: ${materialiNote}
+
+DIMENSIONI E MORFOLOGIA (DATI GENERALI)
+Larghezza: ${l} cm
+Altezza: ${a} cm
+Superficie: ${mq} mq
+Profondità / spessore anta/pannello: ${prof} cm
+Spessore telaio / cornice: ${spTelaio} cm
+Fuori piombo: ${dati.fuoriPiombo}
+Fuori squadro: ${dati.fuoriSquadro}
+Cedimenti telaio: ${dati.cedimentiTelaio}
+Torsioni ante/pannelli: ${dati.torsioniAnte}
+${bloccoSpecifico}
+
+STATO DI CONSERVAZIONE – PARTE LIGNEA
+Degrado biologico (livello): insetti = ${dati.attaccoInsetti}, funghi/marciumi = ${dati.funghi}
+Degrado biologico (dettagli): ${bioDettagli.length ? bioDettagli.join(', ') : 'Non specificato'}
+Degrado fisico-meccanico (livello): fessurazioni = ${dati.fessurazioni}, deformazioni = ${dati.deformazioni}, giunzioni = ${dati.giunzioni}, elementi mancanti = ${dati.elementiMancanti}
+Degrado fisico-meccanico (dettagli): ${fisicoDettagli.length ? fisicoDettagli.join(', ') : 'Non specificato'}
+
+STATO DI CONSERVAZIONE – FINITURE
+Tipo finitura: ${tipoFinitura}
+Distacco pellicola (livello): ${dati.distaccoPellicola}
+Condizioni finitura (dettagli): ${finituraDettagli.length ? finituraDettagli.join(', ') : 'Non specificato'}
+
+DEGRADO CHIMICO / AMBIENTALE
+Dettagli: ${chimicoDettagli.length ? chimicoDettagli.join(', ') : 'Non specificato'}
+
+FERRAMENTA E MECCANISMI
+Valutazione complessiva: ${dati.statoFerramenta}
+Dettagli: ${ferramentaDettagli.length ? ferramentaDettagli.join(', ') : 'Non specificato'}
+Note ferramenta: ${ferramentaNote}
+
+FATTORI AMBIENTALI
+Esposizione: ${dati.esposizione}
+Umidità visibile: ${dati.umiditaAmbiente}
+Umidità rilevata (strumentale): ${umiditaStrumentale}
+Infiltrazioni / perdite: ${statoInfiltrazioni}
+Altri fattori ambientali: ${ambDettagli.length ? ambDettagli.join(', ') : 'Non specificati'}
+
+LOGISTICA E VINCOLI
+Piano: ${dati.piano}
+Ascensore: ${statoAscensore}
+Vincolo monumentale: ${statoVincolo}
+
+VALUTAZIONE COMPLESSITÀ
+Classe: ${document.getElementById('classeDisplay').textContent}
+Punteggio: ${document.getElementById('scoreDisplay').textContent} punti
+Rischio imprevisti: ${document.getElementById('rischioDisplay').textContent}
+Tempi stimati: ${document.getElementById('tempiDisplay').textContent}
+
+STIMA ECONOMICA
+${document.getElementById('priceBox').style.display === 'block'
+    ? 'Superficie: ' + mq + ' mq\nCosto al mq: ' + document.getElementById('costoMqDisplay').textContent +
+      '\nImporto base: ' + document.getElementById('importoBase').textContent +
+      '\nBuffer: ' + document.getElementById('bufferAmount').textContent +
+      '\nTOTALE: ' + document.getElementById('prezzoTotale').textContent + ' ' + document.getElementById('prezzoMax').textContent
+    : 'Dimensioni non inserite'}
+Ore di lavoro stimate: ${oreLavoro}
+
+DOCUMENTAZIONE FOTOGRAFICA
+${foto}
+
+NOTE TECNICHE
+${note}
+
+Firma tecnico: ____________________`;
+
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Sopralluogo_' + cliente.replace(/ /g, '_') + '_' + data + '.txt';
+            link.click();
+        }
+
+        // Inizializzazione
+        aggiornaCampiDimensioni();
+        aggiorna();
+    </script>
+</body>
+</html>
